@@ -3,6 +3,7 @@ import { DndContext } from '@dnd-kit/core';
 import PropTypes from 'prop-types';
 import { TableBase } from './TableBase';
 import { createScaleModifier } from '../../../utils/scale-modifier';
+import { findDroppablesUnderPointer } from '../../../utils/pointer-collision';
 import { useContentDimensions } from '../../../hooks/use-content-dimensions';
 
 import style from './Table.module.scss';
@@ -25,6 +26,7 @@ export function OrderableTable(props) {
     <DndContext
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
+      collisionDetection={findDroppablesUnderPointer}
       modifiers={[scaleDragger]}
     >
       <TableBase wrapperClassName={style.blockHorizontalScroll} {...props} />
