@@ -18,6 +18,24 @@ import { FormPrefixSuffix } from './FormPrefixSuffix';
 import { Flex, Row } from '../layout';
 import { Checkbox, DatePicker, Dropdown, EditableInput } from '../ui';
 
+// Dates are stored as YYYY-MM-DD and read as local dates. new Date('YYYY-MM-DD')
+// reads UTC, which lands on the day before west of Greenwich.
+function parseDateValue(value) {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value ?? '');
+  if (!match) return null;
+  const [, year, month, day] = match.map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function formatDateValue(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
 export function FormField({
   id,
   type,
@@ -73,15 +91,10 @@ export function FormField({
 
   if (type === TYPE_DATE) {
     const handleChange = (newValue) => {
-      const newDateString = [
-        newValue.getYear(),
-        newValue.getMonth(),
-        newValue.getDate(),
-      ].join('-');
-      onChange(newDateString);
+      onChange(formatDateValue(newValue));
     };
 
-    const dateValue = (value && new Date(value)) || null;
+    const dateValue = parseDateValue(value);
 
     return (
       <Row
