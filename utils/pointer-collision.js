@@ -1,5 +1,28 @@
 import { rectIntersection } from '@dnd-kit/core';
 
+function makeCollision(container) {
+  return {
+    id: container.id,
+    data: { droppableContainer: container, value: 0 },
+  };
+}
+
+// The transform is in content pixels, so it is scaled to window pixels.
+function isPointInDragSlot(node, { x, y }) {
+  const rect = node.getBoundingClientRect();
+  const { transform } = window.getComputedStyle(node);
+  const { e, f } =
+    transform === 'none'
+      ? { e: 0, f: 0 }
+      : new window.DOMMatrixReadOnly(transform);
+  const scale = node.offsetWidth ? rect.width / node.offsetWidth : 1;
+  const left = rect.left - e * scale;
+  const top = rect.top - f * scale;
+  return (
+    x >= left && x <= left + rect.width && y >= top && y <= top + rect.height
+  );
+}
+
 /**
  * Collision detection for dnd-kit in content the app scales to fit the window.
  *
@@ -32,11 +55,13 @@ export function findDroppablesUnderPointer(args) {
   // Hit testing returns a row's cells rather than the row, so walk up to it.
   for (let node = topElement; node; node = node.parentElement) {
     const container = containersByNode.get(node);
-    if (container) {
-      return [
-        { id: container.id, data: { droppableContainer: container, value: 0 } },
-      ];
-    }
+    if (container) return [makeCollision(container)];
+  }
+
+  // The slot the dragged row left is empty, so hit testing finds no row there.
+  // Matching it by geometry makes a drop back in place give to === from.
+  if (activeNode && isPointInDragSlot(activeNode, pointerCoordinates)) {
+    return [makeCollision(containersByNode.get(activeNode))];
   }
   return [];
 }

@@ -765,7 +765,9 @@ Every row and cell requires a unique `uid` string. UIDs must be unique within th
 | `columnWidths` | array    | —        | e.g. `['40%', '30%', '30%']`          |
 | `sticky`       | string   | `'none'` | `'none'` `'row'` `'column'` `'both'`  |
 | `hasBorder`    | bool     | false    | Add border                            |
-| `onReorder`    | function | —        | Enables drag-to-reorder when provided |
+| `onReorder`    | function | —        | Enables drag-to-reorder when provided. Called with `{ from, to }` row uids |
+
+`onReorder` gets `to === from` when a row is dropped back where it started, and `to === undefined` when it is dropped away from any row (outside the table, or on a part of it that isn't a row). Guard for both before moving data.
 
 ```jsx
 {
