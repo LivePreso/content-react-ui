@@ -175,5 +175,8 @@
 }
 
 .block-horizontal-scroll {
-  overflow-x: hidden;
+  // Not overflow-x: hidden. That turns overflow-y into auto, so a dragged row's
+  // transform gives this wrapper a scrollbar of its own, which auto-scroll then
+  // runs away with. clip makes no scroll container on either axis.
+  overflow: clip;
 }
